@@ -1,0 +1,8 @@
+{
+  "appId": "com.beton.tracker",
+  "appName": "Beton Tracker",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

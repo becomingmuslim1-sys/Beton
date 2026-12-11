@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>বেতন — ডিউটি ও ওভারটাইম</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- অ্যাপ ওপেনিং স্প্ল্যাশ স্ক্রিন -->
+<div class="splash-screen" id="appSplash">
+  
+  <div class="runner-wrap-box">
+    <svg class="runner-svg" viewBox="0 0 100 104" role="img" aria-label="দৌড়ানো চরিত্র">
+      <ellipse class="shadow" cx="46" cy="100" rx="24" ry="3" />
+      <g class="body-bounce">
+        <!-- পেছনের হাত ও পা -->
+        <g transform="translate(51 35)">
+          <g class="upper-arm back">
+            <line class="bone back-limb" x1="0" y1="0" x2="0" y2="14" />
+            <g transform="translate(0 14)">
+              <g class="elbow back">
+                <line class="bone back-limb" x1="0" y1="0" x2="0" y2="13" />
+              </g>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(44 56)">
+          <g class="thigh back">
+            <line class="bone back-limb" x1="0" y1="0" x2="0" y2="20" />
+            <g transform="translate(0 20)">
+              <g class="knee back">
+                <polyline class="bone back-limb" points="0,0 0,21 6,21" />
+              </g>
+            </g>
+          </g>
+        </g>
+        <!-- শরীর ও মাথা -->
+        <line class="torso" x1="52" y1="34" x2="44" y2="56" />
+        <circle class="head" cx="57" cy="20" r="9" />
+        <!-- সামনের পা ও হাত -->
+        <g transform="translate(44 56)">
+          <g class="thigh front">
+            <line class="bone" x1="0" y1="0" x2="0" y2="20" />
+            <g transform="translate(0 20)">
+              <g class="knee front">
+                <polyline class="bone" points="0,0 0,21 6,21" />
+              </g>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(51 35)">
+          <g class="upper-arm front">
+            <line class="bone" x1="0" y1="0" x2="0" y2="14" />
+            <g transform="translate(0 14)">
+              <g class="elbow front">
+                <line class="bone" x1="0" y1="0" x2="0" y2="13" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ==================== লগইন ও সাইনআপ স্ক্রিন ==================== -->
+<div class="auth-wrapper" id="accountScreen" style="display: none;">
+  <div class="soft-card auth-card">
+    <div class="lang-bar-top">
+      <div class="lang-switch" id="authLangSwitch">
+        <button type="button" class="lang-btn active" data-lang="bn">বাংলা</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+    <div class="auth-logo-ring">
+      <div class="auth-logo-inner">৳</div>
+    </div>
+    <h1>বেতন ট্র্যাকার</h1>
+    <p class="sub">ডিউটি ও ওভারটাইমের হিসাব</p>
+
+    <div class="soft-inset today-pill">
+      <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span id="welcomeTodayPill">আজ: ...</span>
+    </div>
+
+    <div id="authError" class="alert-box alert-error"></div>
+    <div id="fileWarnBox" class="alert-box alert-warn"></div>
+
+    <div class="seg-tabs">
+      <button type="button" class="seg-btn active" id="tabLogin">লগইন</button>
+      <button type="button" class="seg-btn" id="tabRegister">নতুন অ্যাকাউন্ট</button>
+    </div>
+
+    <form id="authForm" novalidate>
+      <!-- নাম ও WhatsApp (শুধুমাত্র সাইন-আপে দেখাবে) -->
+      <div class="reg-only" style="display: none;">
+        <div class="form-group">
+          <input type="text" id="regName" placeholder="আপনার পূর্ণ নাম *" />
+        </div>
+        <div class="form-group">
+          <input type="tel" id="regPhone" placeholder="WhatsApp নম্বর *" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <input type="email" id="authEmail" required placeholder="ইমেইল ঠিকানা *" />
+      </div>
+      <div class="form-group">
+        <input type="password" id="authPassword" required minlength="6" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *" />
+      </div>
+
+      <!-- অতিরিক্ত প্রোফাইল ও চাকরির তথ্য (শুধুমাত্র সাইন-আপে দেখাবে) -->
+      <div class="reg-only" style="display: none;">
+        <div class="form-group">
+          <input type="text" id="regCompany" placeholder="কোম্পানির নাম" />
+        </div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <input type="text" id="regId" placeholder="আইডি নম্বর *" />
+          </div>
+          <div class="form-group">
+            <input type="text" id="regDept" placeholder="বিভাগ (Department)" />
+          </div>
+        </div>
+        <div class="form-group">
+          <input type="text" id="regDesig" placeholder="পদবি (Designation)" />
+        </div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <input type="number" id="regCycleDay" min="1" max="31" placeholder="মাস শুরুর তারিখ (১–৩১) *" />
+          </div>
+          <div class="form-group">
+            <select id="regWeekend">
+              <option value="" disabled selected hidden>সাপ্তাহিক ছুটি *</option>
+              <option value="5">শুক্রবার</option>
+              <option value="6">শনিবার</option>
+              <option value="5,6">শুক্র ও শনিবার</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <select id="regSalaryType">
+            <option value="" disabled selected hidden>বেতনের ধরন *</option>
+            <option value="monthly">মাসিক ফিক্সড</option>
+            <option value="daily">দিনমজুর / দৈনিক</option>
+          </select>
+        </div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <input type="number" id="regSalary" placeholder="মূল বেতন (৳) *" />
+          </div>
+          <div class="form-group">
+            <input type="number" id="regEid" placeholder="ঈদ বোনাস (৳)" />
+          </div>
+        </div>
+        <div class="modal-grid">
+          <div class="form-group">
+            <input type="number" id="regOtRate" step="0.01" placeholder="ওটি রেট/ঘণ্টা (৳) *" />
+          </div>
+          <div class="form-group">
+            <input type="number" id="regNightAllow" placeholder="রাতের ভাতা (৳)" />
+          </div>
+        </div>
+        <div class="form-group">
+          <input type="number" id="regAttBonus" placeholder="হাজিরা বোনাস (৳) *" />
+        </div>
+      </div>
+
+      <button type="submit" class="btn-blue btn-block" id="authSubmitBtn" style="margin-top: 10px;">লগইন করুন</button></form>
+
+    <div class="forgot-row" id="forgotWrap">
+      <a href="#" id="btnForgot">পাসওয়ার্ড ভুলে গেছেন?</a>
+    </div>
+
+  </div>
+ </div>
+
+<!-- ==================== মূল অ্যাপ স্ক্রিন ==================== -->
+<div id="appScreen">
+  <!-- স্লিম টপ বার -->
+  <header class="app-topbar">
+    <div class="top-brand">
+      <div class="top-mini-logo" id="topMiniAvatar">৳</div>
+      <div>
+        <div class="top-title" id="topUserName">বেতন ট্র্যাকার</div>
+        <div class="top-sub">
+          <span class="sync-dot" id="syncDot" title="Sync Status"></span>
+        </div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="pill-chip lang-top-btn" id="btnTopLang">EN</button>
+      <button type="button" class="pill-chip" id="btnTopCycle">
+        <svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="topCycleLabel">-</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========== ট্যাব ১: হোম (Dashboard) ========== -->
+  <main class="tab-view active" id="tabHome">
+    <section class="soft-card hero-balance-card">
+      <div class="hero-card-top">
+        <div>
+          <h2>মাসিক আয়</h2>
+        </div>
+        <div class="soft-inset date-box-inset">
+          <svg class="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <div>
+            <small id="homeTodayDay">আজ</small>
+            <strong id="homeTodayDate">--/--</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-card-mid">
+        <div class="circle-ring-outer">
+          <div class="circle-ring-inner">৳</div>
+        </div>
+        <div class="balance-info">
+          <span class="balance-lbl">অর্জিত আয়</span>
+          <div class="balance-amount">
+            <span class="curr-badge">BDT</span>
+            <span id="homeGrandTotal">0.00</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-track">
+              <div class="progress-fill" id="homeMonthProgressBar" style="width: 0%;"></div>
+            </div>
+            <span class="progress-pct" id="homeMonthProgressPct">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<!-- ব্লু ব্যানার কার্ড (পুরো কার্ড ক্লিকেবল) -->
+    <section class="blue-banner-card clickable-card" id="btnBannerQuickEntry">
+      <div class="banner-left">
+        <div class="banner-icon">
+          <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        </div>
+        <div>
+          <h3>ডিউটি এন্ট্রি</h3>
+        </div>
+      </div>
+      <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </section>
+<!-- লিস্ট কার্ড ১: কাজের ডিউটি (পুরো কার্ড ক্লিকেবল) -->
+    <section class="soft-card list-action-card clickable-card" id="btnJumpSheet">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile blue-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div>
+            <h4>কাজের ডিউটি</h4>
+            <p id="homeDutySub">মোট হাজিরা: ০ দিন</p>
+          </div>
+        </div>
+        <span class="soft-pill-badge" id="homeDutyPill">0/30 দিন</span>
+      </div>
+    </section>
+<!-- নতুন কার্ড: মাসিক ওভারটাইম হিসাব -->
+    <section class="soft-card list-action-card">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile green-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </div>
+          <div>
+            <h4>ওভারটাইম হিসাব</h4>
+            <p id="homeOtSub">মোট ওটি: ০.০০ ঘণ্টা</p>
+          </div>
+        </div>
+        <span class="soft-pill-badge green-text" id="homeOtAmtPill">0.00 ৳</span>
+      </div>
+    </section>
+    <!-- লিস্ট কার্ড ২: নাইট ও অন্যান্য ভাতা -->
+    <section class="soft-card list-action-card">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile purple-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </div>
+          <div>
+            <h4>নাইট ভাতা</h4>
+            <p id="homeAllowSub">অতিরিক্ত ভাতা</p>
+          </div>
+        </div>
+        <span class="soft-pill-badge blue-text" id="homeAllowPill">0.00 ৳</span>
+      </div>
+    </section>
+
+    <!-- লিস্ট কার্ড ৩: ছুটি ও ক্যালেন্ডার (পুরো কার্ড ক্লিকেবল) -->
+    <section class="soft-card list-action-card clickable-card" id="btnHomeHolidays">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile amber-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h4>মাসের ছুটি</h4>
+            <p id="homeNextHolidaySub">সাপ্তাহিক ও সরকারি ছুটি</p>
+          </div>
+        </div>
+        <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== ট্যাব ২: শিট (Attendance Cards) ========== -->
+  <main class="tab-view" id="tabSheet">
+    <div class="soft-card cycle-bar-card">
+      <div class="cycle-controls">
+        <button type="button" class="icon-circle-btn" id="btnPrevMonth" aria-label="আগের মাস">
+          <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="cycle-selects">
+          <select id="cycleYear"></select>
+          <select id="cycleMonth"></select>
+        </div>
+        <button type="button" class="icon-circle-btn" id="btnNextMonth" aria-label="পরের মাস">
+          <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="filter-pills" id="sheetFilterPills">
+        <button type="button" class="filter-pill active" data-filter="all">সব দিন</button>
+        <button type="button" class="filter-pill" data-filter="duty">ডিউটি</button>
+        <button type="button" class="filter-pill" data-filter="ot">ওটি</button>
+        <button type="button" class="filter-pill" data-filter="holiday">ছুটি</button>
+      </div>
+    </div>
+
+    <div class="day-cards-list" id="dayCardsList"></div>
+  </main>
+
+  <!-- ========== ট্যাব ৩: বেতন ও রিপোর্ট (Payslip) ========== -->
+  <main class="tab-view" id="tabSalary">
+    <section class="soft-card payslip-card">
+      <div class="payslip-head">
+        <div class="payslip-title-wrap">
+          <div class="icon-tile blue-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+          </div>
+          <div>
+            <h3>মাসিক বেতন স্লিপ</h3>
+            <p id="salCycleTitle">-</p>
+          </div>
+        </div>
+        <span class="soft-pill-badge">Payslip</span>
+      </div>
+
+      <div class="pay-row">
+        <span>ওভারটাইম (<span id="salOtHr">0.00</span> ঘঃ × <span id="salOtRate">0</span> ৳)</span>
+        <strong id="salOtAmt">0.00 ৳</strong>
+      </div>
+      <div class="pay-row">
+        <span>নাইট ও ভাতা</span>
+        <strong id="salAllow">0.00 ৳</strong>
+      </div>
+      <div class="pay-row input-row">
+        <span id="salBaseLbl">মূল বেতন</span>
+        <input type="number" id="inpSalary" step="0.01" />
+      </div>
+      <div class="pay-row" id="rowDeduction" style="display: none; color: var(--red);">
+        <span id="salDeductLbl">অনুপস্থিতি কর্তন (০ দিন)</span>
+        <strong id="salDeductAmt">-0.00 ৳</strong>
+      </div>
+      <div class="pay-row input-row">
+        <span>হাজিরা বোনাস</span>
+        <input type="number" id="inpAttBonus" step="0.01" />
+      </div>
+      <div class="pay-row input-row">
+        <span>ঈদ বোনাস</span>
+        <div class="eid-input-wrap">
+          <button type="button" class="soft-pill-btn blue-text" id="btnApplyEid">+ ঈদ</button>
+          <input type="number" id="inpFestBonus" step="0.01" />
+        </div>
+      </div>
+
+      <div class="pay-total-row">
+        <span>মোট প্রাপ্য</span>
+        <strong id="salGrandTotal">0.00 ৳</strong>
+      </div>
+    </section>
+
+    <section class="soft-card list-action-card clickable-card" id="btnClearMonth">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile red-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </div>
+          <div>
+            <h4>মাসের ডেটা মুছুন</h4>
+            <p>সব এন্ট্রি রিসেট করুন</p>
+          </div>
+        </div>
+        <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== ট্যাব ৪: প্রোফাইল ও ছুটি ========== -->
+  <main class="tab-view" id="tabProfile">
+    <section class="soft-card profile-hero-card">
+      <div class="prof-avatar-wrap">
+        <div class="prof-avatar" id="profAvatar" title="ছবি পরিবর্তন করতে ট্যাপ করুন">O</div>
+        <button type="button" class="avatar-edit-badge" id="btnPickPhoto" title="ছবি পরিবর্তন">
+          <svg class="ic-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+        <input type="file" id="userPhotoInput" accept="image/*" style="display:none;" />
+      </div>
+      <h3 id="profName">-</h3>
+      <p id="profDesig">-</p>
+      <div class="prof-meta">
+        <span id="profCompany">-</span> • ID: <strong id="profId">-</strong>
+      </div>
+      <div class="prof-email" id="profEmail">-</div>
+    </section>
+
+    <section class="soft-card list-action-card clickable-card" id="btnOpenHolidays">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile amber-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h4>ছুটির তালিকা</h4>
+            <p>মোট ছুটি: <span id="badgeHolidayCount">0</span> দিন</p>
+          </div>
+        </div>
+        <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </section>
+
+    <section class="soft-card list-action-card clickable-card" id="btnOpenSettings">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile blue-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </div>
+          <div>
+           <h4>প্রোফাইল ও সেটিংস</h4>
+            <p id="profRatesSummary">বেতন, ওটি ও ছুটির নিয়ম</p>
+          </div>
+        </div>
+        <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </section>
+    
+<!-- আজীবন কাজের হিস্ট্রি কার্ড -->
+    <section class="soft-card list-action-card clickable-card" id="btnOpenHistory">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile green-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <div>
+            <h4>কাজের হিস্ট্রি</h4>
+            <p id="profHistorySub">মোট আয় ও ডিউটি রেকর্ড</p>
+          </div>
+        </div>
+        <svg class="card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </section>
+    <section class="soft-card list-action-card">
+      <div class="list-card-row">
+        <div class="list-card-left">
+          <div class="icon-tile purple-tile">
+            <svg class="ic-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <div>
+            <h4 id="lblLangTitle">ভাষা / Language</h4>
+            <p id="lblLangSub">অ্যাপের ভাষা পরিবর্তন করুন</p>
+          </div>
+        </div>
+        <div class="lang-switch" id="profLangSwitch">
+          <button type="button" class="lang-btn active" data-lang="bn">বাংলা</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
+    </section>
+    <button type="button" class="btn-danger-card" id="btnLogout">
+      <svg class="ic-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      লগআউট
+    </button>
+  </main>
+
+  <!-- ==================== বটম নেভিগেশন বার (৪টি পরিষ্কার ট্যাব) ==================== -->
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="Home">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="nav-lbl">হোম</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="Sheet">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span class="nav-lbl">শিট</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="Salary">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      <span class="nav-lbl">বেতন</span>
+      <span class="nav-dot"></span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="Profile">
+      <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-lbl">প্রোফাইল</span>
+      <span class="nav-dot"></span>
+    </button>
+  </nav>
+</div>
+
+<!-- ==================== মডাল: ডিউটি এন্ট্রি (Bottom Sheet) ==================== -->
+<div class="modal-backdrop" id="quickModal">
+  <div class="modal bottom-sheet">
+    <h2>ডিউটি এন্ট্রি</h2>
+    <div class="form-group">
+      <label>তারিখ</label>
+      <select id="qDate"></select>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>ইন টাইম</label>
+        <input type="time" id="qInTime" />
+      </div>
+      <div class="form-group">
+        <label>আউট টাইম</label>
+        <input type="time" id="qOutTime" />
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>ওভারটাইম (ঘণ্টা)</label>
+        <input type="number" id="qOtHr" step="0.25" min="0" />
+      </div>
+      <div class="form-group">
+        <label>নাইট ভাতা (৳)</label>
+        <input type="number" id="qAllow" step="1" min="0" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-white" id="btnCloseQuick">বাতিল</button>
+      <button type="button" class="btn-red-soft" id="btnDeleteQuick" style="display: none; flex: 0 0 auto;">মুছুন</button>
+      <button type="button" class="btn-blue" id="btnSaveQuick">সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== মডাল: ছুটির তালিকা ==================== -->
+<div class="modal-backdrop" id="holidaysModal">
+  <div class="modal bottom-sheet">
+    <h2>মাসের ছুটি</h2>
+    <div class="holiday-list" id="cycleHolidayList"></div>
+
+    <div class="add-hol-box">
+      <strong>নতুন ছুটি যোগ করুন</strong>
+      <div class="modal-grid">
+        <div class="form-group">
+          <label>তারিখ</label>
+          <input type="date" id="addHolDate" />
+        </div>
+        <div class="form-group">
+          <label>ছুটির নাম</label>
+          <input type="text" id="addHolName" placeholder="যেমন: ঈদের ছুটি" />
+        </div>
+      </div>
+      <button type="button" class="btn-blue btn-sm" id="btnAddCustomHoliday">ছুটি যোগ করুন</button>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-white" id="btnCloseHolidays">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== মডাল: সেটিংস ==================== -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal bottom-sheet">
+    <h2>সেটিংস</h2>
+    <div class="form-group">
+      <label>কোম্পানির নাম</label>
+      <input type="text" id="setCompany" />
+    </div>
+    <div class="form-group">
+      <label>ঠিকানা</label>
+      <input type="text" id="setAddress" />
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>আপনার নাম</label>
+        <input type="text" id="setName" />
+      </div>
+      <div class="form-group">
+        <label>আইডি নম্বর</label>
+        <input type="text" id="setId" />
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>বিভাগ</label>
+        <input type="text" id="setDept" />
+      </div>
+      <div class="form-group">
+        <label>পদবি</label>
+        <input type="text" id="setDesig" />
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>মাস শুরুর তারিখ (১–৩১)</label>
+<input type="number" id="setCycleDay" min="1" max="31" />
+      </div>
+      <div class="form-group">
+        <label>সাপ্তাহিক ছুটি</label>
+        <select id="setWeekend">
+          <option value="5">শুক্রবার</option>
+          <option value="6">শনিবার</option>
+          <option value="5,6">শুক্র ও শনিবার</option>
+        </select>
+      </div>
+    </div>
+<div class="form-group">
+      <label>বেতনের ধরন</label>
+      <select id="setSalaryType">
+        <option value="monthly">মাসিক ফিক্সড</option>
+        <option value="daily">দিনমজুর / দৈনিক</option>
+      </select>
+</div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>মূল বেতন (৳)</label>
+        <input type="number" id="setSalary" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label>ঈদ বোনাস (৳)</label>
+        <input type="number" id="setEid" step="0.01" />
+      </div>
+    </div>
+    <div class="modal-grid">
+      <div class="form-group">
+        <label>ওটি রেট (৳/ঘণ্টা)</label>
+        <input type="number" id="setOtRate" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label>রাতের ভাতা (৳)</label>
+        <input type="number" id="setNightAllow" step="0.01" />
+      </div>
+    </div>
+  <div class="modal-grid">
+      <div class="form-group">
+        <label>হাজিরা বোনাস (৳)</label>
+        <input type="number" id="setAttBonus" step="0.01" />
+      </div>
+      <div class="form-group">
+        <label>দৈনিক ডিউটি (ঘণ্টা)</label>
+        <input type="number" id="setDutyHrs" step="0.5" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-white" id="btnCloseSettings">বাতিল</button>
+      <button type="button" class="btn-blue" id="btnSaveSettings">সেভ করুন</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ==================== কাস্টম সিলেক্ট পিকার (সাদা প্রিমিয়াম ড্রপডাউন) ==================== -->
+<div class="modal-backdrop" id="selectPickerModal" style="z-index: 500;">
+  <div class="modal bottom-sheet">
+    <h2 id="selectPickerTitle">নির্বাচন করুন</h2>
+    <div class="picker-options-list" id="selectPickerList"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-white btn-block" id="btnClosePicker">বাতিল</button>
+    </div>
+  </div>
+</div>
+<!-- ==================== কাস্টম অ্যানালগ ঘড়ি টাইম পিকার ==================== -->
+<div class="modal-backdrop" id="timePickerModal" style="z-index: 500;">
+  <div class="modal bottom-sheet" style="max-width: 360px;">
+    <h2 id="timePickerTitle">সময় নির্বাচন করুন</h2>
+
+    <!-- উপরের বড় ডিজিটাল ডিসপ্লে -->
+    <div class="clock-display-header">
+      <div class="clock-digits-wrap">
+        <span class="clock-digit active" id="clkHourDisp">08</span>
+        <span class="clock-sep">:</span>
+        <span class="clock-digit" id="clkMinDisp">00</span>
+      </div>
+      <div class="clock-ampm-wrap">
+        <button type="button" class="ampm-toggle-btn active" id="clkBtnAM">AM</button>
+        <button type="button" class="ampm-toggle-btn" id="clkBtnPM">PM</button>
+      </div>
+    </div>
+
+    <!-- গোলাকার অ্যানালগ ডায়াল -->
+    <div class="clock-dial-container" id="clockDial">
+      <div class="clock-center-dot"></div>
+      <div class="clock-hand" id="clockHand">
+        <div class="clock-hand-pin"></div>
+      </div>
+      <div class="clock-numbers" id="clockNumbers"></div>
+    </div>
+
+    <div class="modal-actions" style="margin-top: 14px;">
+      <button type="button" class="btn-white" id="clkBtnCancel">বাতিল</button>
+      <button type="button" class="btn-blue" id="clkBtnSet">সেট করুন</button>
+    </div>
+  </div>
+</div>
+<!-- ==================== কাস্টম কনফার্মেশন মডাল (সাদা প্রিমিয়াম) ==================== -->
+<div class="modal-backdrop" id="confirmModal" style="z-index: 600;">
+  <div class="modal bottom-sheet" style="max-width: 380px;">
+    <h2>নিশ্চিত করুন</h2>
+    <p id="confirmMessage" style="font-size: 0.94rem; color: var(--muted); margin-bottom: 6px;"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-white" id="btnConfirmNo">বাতিল</button>
+      <button type="button" class="btn-red-solid" id="btnConfirmYes">হ্যাঁ, মুছুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== কাস্টম সাদা ক্যালেন্ডার ডেট পিকার ==================== -->
+<div class="modal-backdrop" id="datePickerModal" style="z-index: 500;">
+  <div class="modal bottom-sheet" style="max-width: 380px;">
+    <h2 id="datePickerTitle">তারিখ নির্বাচন করুন</h2>
+    <div class="dp-header">
+      <button type="button" class="icon-circle-btn" id="dpPrevMonth">◀</button>
+      <strong id="dpMonthLabel">-</strong>
+      <button type="button" class="icon-circle-btn" id="dpNextMonth">▶</button>
+    </div>
+    <div class="dp-weekdays">
+      <span>রবি</span><span>সোম</span><span>মঙ্গল</span><span>বুধ</span><span>বৃহঃ</span><span>শুক্র</span><span>শনি</span>
+    </div>
+    <div class="dp-days-grid" id="dpDaysGrid"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-white" id="dpBtnCancel">বাতিল</button>
+    </div>
+  </div>
+</div>
+  <!-- ==================== আজীবন হিস্ট্রি ড্যাশবোর্ড মডাল ==================== -->
+<div class="modal-backdrop" id="historyModal" style="z-index: 550;">
+  <div class="modal bottom-sheet" style="max-width: 500px;">
+    <h2>
+      <span>আজীবন কাজের হিস্ট্রি</span>
+      <span class="soft-pill-badge green-text" id="histTenureBadge">০ মাস</span>
+    </h2>
+
+    <!-- আজীবন সামারি গ্রিড -->
+    <div class="hist-summary-card">
+      <div class="hist-grand-total">
+        <small>মোট আয়</small>
+        <div class="hist-grand-amt">
+          <span>BDT</span>
+          <strong id="histGrandEarned">0.00</strong>
+        </div>
+      </div>
+      <div class="hist-stats-grid">
+        <div class="hist-stat-box">
+          <span>মোট ডিউটি</span>
+          <strong id="histTotalDuty">০ দিন</strong>
+        </div>
+        <div class="hist-stat-box">
+          <span>মোট ওভারটাইম</span>
+          <strong id="histTotalOt">০ ঘণ্টা</strong>
+        </div>
+        <div class="hist-stat-box">
+          <span>ওভারটাইম আয়</span>
+          <strong id="histTotalOtAmt">০ ৳</strong>
+        </div>
+        <div class="hist-stat-box">
+          <span>মোট ভাতা</span>
+          <strong id="histTotalAllow">০ ৳</strong>
+        </div>
+      </div>
+    </div>
+
+  <div class="tp-sec-lbl" style="margin-top: 14px; margin-bottom: 8px;">মাসিক রেকর্ড</div>
+    <div class="history-months-list" id="histMonthsList"></div>
+
+    <div class="modal-actions" style="margin-top: 14px;">
+      <button type="button" class="btn-blue btn-block" id="btnCloseHistory">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+  <!-- ==================== মডাল: অ্যাপ আপডেট চেকার ==================== -->
+<div class="modal-backdrop" id="updateModal" style="z-index: 900;">
+  <div class="modal bottom-sheet" style="max-width: 390px; text-align: center;">
+    <h2>
+      <span id="updTitle">নতুন আপডেট পাওয়া গেছে!</span>
+    </h2>
+    <div class="upd-badge-pill" id="updVersionBadge">v1 → v2</div>
+    <p id="updMessage" style="font-size: 0.92rem; color: var(--muted); margin: 10px 0 16px; line-height: 1.5;"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn-white" id="btnUpdateLater">পরে করব</button>
+      <button type="button" class="btn-blue" id="btnUpdateNow">আপডেট করুন</button>
+    </div>
+  </div>
+</div>
+<!-- Firebase SDK ও app.js -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

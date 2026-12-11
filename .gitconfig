@@ -1,0 +1,5 @@
+[safe]
+	directory = /public
+[user]
+	name = Beton
+	email = beton@app.local
