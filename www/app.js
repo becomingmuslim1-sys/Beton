@@ -11,7 +11,7 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
-const db = firebase.firestore();
+try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
 
 try {
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
@@ -433,11 +433,12 @@ document.getElementById("welcomeTodayPill").textContent = `${t("todayPrefix")}: 
 
 function showToast(msg, type = "info") {
   const box = document.getElementById("toastContainer");
+  box.innerHTML = ""; // আগের জমে থাকা মেসেজ সাথে সাথে পরিষ্কার করে দেবে
   const el = document.createElement("div");
   el.className = `toast ${type}`;
   el.textContent = msg;
   box.appendChild(el);
-  setTimeout(() => el.remove(), 3000);
+  setTimeout(() => el.remove(), 2500);
 }
 
 function setSyncStatus(state) {
@@ -728,12 +729,12 @@ async function loadProfileFromCloud() {
     const local = loadLocalCache();
 
     if (snap.exists) {
+      const data = snap.data();
       if (data.blocked) {
         await auth.signOut();
         showToast(currentLang === "en" ? "Your account has been suspended by Admin." : "অ্যাডমিন আপনার অ্যাকাউন্টটি বন্ধ করেছেন।", "error");
         return;
       }
-      const data = snap.data();
       const cloudTime = data.updatedAt ? new Date(data.updatedAt).getTime() : 0;
       const localTime = (local && local.updatedAt) ? new Date(local.updatedAt).getTime() : 0;
 
@@ -765,6 +766,11 @@ async function loadProfileFromCloud() {
 async function saveProfileToCloud() {
   const nowIso = new Date().toISOString();
   saveLocalCache(nowIso);
+  if (!navigator.onLine) {
+    cloudAvailable = false;
+    setSyncStatus("offline");
+    return false;
+  }
   try {
     setSyncStatus("saving");
     await withTimeout(db.collection("users").doc(currentUser.uid).set({
@@ -773,7 +779,7 @@ async function saveProfileToCloud() {
       customHolidays,
       removedHolidays,
       updatedAt: nowIso
-    }, { merge: true }), 15000);
+    }, { merge: true }), 8000);
     cloudAvailable = true;
     setSyncStatus("synced");
     return true;
@@ -1114,7 +1120,7 @@ const salary = Number(monthData.salary) || 0;
       const r = (monthData.rows && monthData.rows[ds]) || {};
       const didWork = r.shift !== "Leave" && Boolean(r.inTime) && Boolean(r.outTime);
 
-      if (hol || didWork) paidDays++;
+      if (didWork) paidDays++;
       else if (dOnly < todayOnly || r.shift === "Leave") missedDays++;
     }
   });
@@ -1385,31 +1391,32 @@ document.getElementById("btnCloseHolidays").addEventListener("click", () => {
   document.getElementById("holidaysModal").classList.remove("open");
 });
 
-document.getElementById("btnAddCustomHoliday").addEventListener("click", async () => {
+document.getElementById("btnAddCustomHoliday").addEventListener("click", () => {
   const iso = document.getElementById("addHolDate").value;
   const name = document.getElementById("addHolName").value.trim();
   if (!iso || !name) return showToast(currentLang === "en" ? "Enter date & holiday name!" : "তারিখ ও ছুটির নাম লিখুন!", "error");
   delete removedHolidays[iso];
   customHolidays[iso] = name;
-  await saveProfileToCloud();
+  saveLocalCache(new Date().toISOString());
   renderHolidayModalList();
   renderAll();
   document.getElementById("addHolName").value = "";
   showToast(currentLang === "en" ? "Custom holiday added!" : "নতুন ছুটি যোগ হয়েছে!", "success");
+  saveProfileToCloud();
 });
 
-document.getElementById("cycleHolidayList").addEventListener("click", async (e) => {
+document.getElementById("cycleHolidayList").addEventListener("click", (e) => {
   const btn = e.target.closest(".btn-rem-hol");
   if (!btn) return;
   const iso = btn.getAttribute("data-iso");
   if (customHolidays[iso]) delete customHolidays[iso];
   removedHolidays[iso] = true;
-  await saveProfileToCloud();
+  saveLocalCache(new Date().toISOString());
   renderHolidayModalList();
   renderAll();
   showToast(currentLang === "en" ? "Holiday removed." : "ছুটি বাদ দেওয়া হয়েছে।");
+  saveProfileToCloud();
 });
-
 
 // ==================== সেটিংস, ব্যাকআপ ও এক্সপোর্ট ====================
 document.getElementById("btnOpenSettings").addEventListener("click", () => {
@@ -1437,8 +1444,8 @@ document.getElementById("btnCloseSettings").addEventListener("click", () => {
   document.getElementById("settingsModal").classList.remove("open");
 });
 
-document.getElementById("btnSaveSettings").addEventListener("click", async () => {
-userSettings = {
+document.getElementById("btnSaveSettings").addEventListener("click", () => {
+  userSettings = {
     ...userSettings,
     company: document.getElementById("setCompany").value.trim(),
     address: document.getElementById("setAddress").value.trim(),
@@ -1448,26 +1455,26 @@ userSettings = {
     desig: document.getElementById("setDesig").value.trim(),
     cycleStartDay: Math.min(31, Math.max(1, parseInt(document.getElementById("setCycleDay").value, 10) || 1)),
     salaryType: document.getElementById("setSalaryType").value || "monthly",
-  weekendDays: document.getElementById("setWeekend").value,
+    weekendDays: document.getElementById("setWeekend").value,
     baseSalary: parseFloat(document.getElementById("setSalary").value) || 0,
-  attBonus: parseFloat(document.getElementById("setAttBonus").value) || 0,
+    attBonus: parseFloat(document.getElementById("setAttBonus").value) || 0,
     eidBonus: parseFloat(document.getElementById("setEid").value) || 0,
     otRate: parseFloat(document.getElementById("setOtRate").value) || 0,
     nightAllow: parseFloat(document.getElementById("setNightAllow").value) || 0,
     genDutyHrs: parseFloat(document.getElementById("setDutyHrs").value) || 8,
     shiftDutyHrs: parseFloat(document.getElementById("setDutyHrs").value) || 8
   };
-  const ok = await saveProfileToCloud();
+  saveLocalCache(new Date().toISOString());
   document.getElementById("settingsModal").classList.remove("open");
   syncToPhoneCalendarCycle();
   initSelectors();
   renderAll();
-showToast(
-    ok
-      ? (currentLang === "en" ? "Profile saved to cloud!" : "প্রোফাইল ক্লাউডে সেভ হয়েছে!")
-      : (currentLang === "en" ? "Saved locally (syncs when online)" : "ফোনে সেভ হয়েছে (নেট এলে ক্লাউডে যাবে)"),
-    ok ? "success" : "info"
-  );
+  showToast(currentLang === "en" ? "Settings saved!" : "সেটিংস সেভ হয়েছে!", "success");
+  saveProfileToCloud();
+});
+
+window.addEventListener("online", () => {
+  if (currentUser) saveProfileToCloud();
 });
 
 
@@ -1982,7 +1989,7 @@ async function openLifetimeHistoryModal() {
       mAllow += Number(r.allow || 0);
 
       const dOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      if (dOnly <= todayOnly && (hol || hasWork)) paidDays++;
+      if (dOnly <= todayOnly && hasWork) paidDays++;
     });
 
     mOtHr = round2(mOtHr);

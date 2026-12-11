@@ -805,6 +805,22 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="app.js"></script>
+<script src="app.js"></scr
+  <script>
+  // ৩.৫ সেকেন্ডের মধ্যে যেকোনো অবস্থায় স্প্ল্যাশ স্ক্রিন সরিয়ে দেবে
+  setTimeout(function () {
+    var sp = document.getElementById("appSplash");
+    if (sp) sp.classList.add("hide");
+    if (typeof firebase === "undefined") {
+      var acc = document.getElementById("accountScreen");
+      var err = document.getElementById("authError");
+      if (acc) acc.style.display = "flex";
+      if (err) {
+        err.textContent = "অ্যাপটি প্রথমবার চালু করতে অনুগ্রহ করে ইন্টারনেট সংযোগ চালু করুন।";
+        err.style.display = "block";
+      }
+    }
+  }, 3500);
+</script>
 </body>
 </html>
