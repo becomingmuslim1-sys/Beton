@@ -11,7 +11,11 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
-try { db.enablePersistence({ synchronizeTabs: true }).catch(() => {}); } catch (e) {}
+const db = firebase.firestore();
+
+try {
+  db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+} catch (e) {}
 
 try {
   auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
