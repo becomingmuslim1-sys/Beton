@@ -992,7 +992,7 @@ function computeMonthlyAttBonus(monthData, dates) {
   const key = getCycleKey(currentYear, currentMonth);
   if (!monthsCache[key]) {
     monthsCache[key] = { salary: s.baseSalary, attBonus: 0, festBonus: 0, rows: {} };
-  } else if (monthsCache[key].salary === undefined || monthsCache[key].salary === null) {
+  } else if (monthsCache[key].salary === undefined || monthsCache[key].salary === null || (!monthsCache[key].salaryManual && Number(monthsCache[key].salary) === 0 && Number(s.baseSalary) > 0)) {
     monthsCache[key].salary = s.baseSalary;
   }
   const monthData = monthsCache[key];
@@ -1115,17 +1115,16 @@ const salary = Number(monthData.salary) || 0;
 
   let daysPassed = 0, paidDays = 0, missedDays = 0;
 
-  dates.forEach(d => {
+dates.forEach(d => {
     const dOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    const ds = formatDateShort(d);
+    const r = (monthData.rows && monthData.rows[ds]) || {};
+    const didWork = r.shift !== "Leave" && Boolean(r.inTime) && Boolean(r.outTime);
+
+    if (didWork) paidDays++;
     if (dOnly <= todayOnly) {
       daysPassed++;
-      const ds = formatDateShort(d);
-      const hol = getHolidayInfo(d);
-      const r = (monthData.rows && monthData.rows[ds]) || {};
-      const didWork = r.shift !== "Leave" && Boolean(r.inTime) && Boolean(r.outTime);
-
-      if (didWork) paidDays++;
-      else if (dOnly < todayOnly || r.shift === "Leave") missedDays++;
+      if (!didWork && (dOnly < todayOnly || r.shift === "Leave")) missedDays++;
     }
   });
 
@@ -1206,7 +1205,13 @@ const salary = Number(monthData.salary) || 0;
 // ==================== বেতন ও বোনাস ইনপুট ====================
 function handleMonthlyExtrasChange(e) {
   const key = getCycleKey(currentYear, currentMonth);
-  monthsCache[key].salary = parseFloat(document.getElementById("inpSalary").value) || 0;
+  if (e && e.target && e.target.id === "inpSalary") {
+    const rawSal = document.getElementById("inpSalary").value.trim();
+    monthsCache[key].salaryManual = rawSal !== "";
+    monthsCache[key].salary = parseFloat(rawSal) || 0;
+  } else if (monthsCache[key].salary === undefined || monthsCache[key].salary === null) {
+    monthsCache[key].salary = parseFloat(document.getElementById("inpSalary").value) || 0;
+  }
   if (e && e.target && e.target.id === "inpAttBonus") {
     const raw = document.getElementById("inpAttBonus").value.trim();
     if (raw === "") {
@@ -1449,6 +1454,7 @@ document.getElementById("btnCloseSettings").addEventListener("click", () => {
 });
 
 document.getElementById("btnSaveSettings").addEventListener("click", () => {
+  const oldBaseSal = Number(userSettings.baseSalary) || 0;
   userSettings = {
     ...userSettings,
     company: document.getElementById("setCompany").value.trim(),
@@ -1468,9 +1474,14 @@ document.getElementById("btnSaveSettings").addEventListener("click", () => {
     genDutyHrs: parseFloat(document.getElementById("setDutyHrs").value) || 8,
     shiftDutyHrs: parseFloat(document.getElementById("setDutyHrs").value) || 8
   };
+  syncToPhoneCalendarCycle();
+  const curKey = getCycleKey(currentYear, currentMonth);
+  if (monthsCache[curKey] && !monthsCache[curKey].salaryManual && (Number(monthsCache[curKey].salary) === 0 || Number(monthsCache[curKey].salary) === oldBaseSal)) {
+    monthsCache[curKey].salary = userSettings.baseSalary;
+    scheduleMonthSave(curKey);
+  }
   saveLocalCache(new Date().toISOString());
   document.getElementById("settingsModal").classList.remove("open");
-  syncToPhoneCalendarCycle();
   initSelectors();
   renderAll();
   showToast(currentLang === "en" ? "Settings saved!" : "সেটিংস সেভ হয়েছে!", "success");
@@ -1974,7 +1985,7 @@ async function openLifetimeHistoryModal() {
 
     const dates = generateCycleDates(y, m);
     const totalDays = dates.length || 1;
-    const monthSal = Number(mData.salary ?? baseSal);
+    const monthSal = Number((!mData.salaryManual && Number(mData.salary) === 0) ? baseSal : (mData.salary ?? baseSal));
     const att = computeMonthlyAttBonus(mData, dates).effective;
     const fest = Number(mData.festBonus || 0);
 
@@ -1992,8 +2003,7 @@ async function openLifetimeHistoryModal() {
       mOtHr += Number(r.otHr || 0);
       mAllow += Number(r.allow || 0);
 
-      const dOnly = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-      if (dOnly <= todayOnly && hasWork) paidDays++;
+      if (hasWork) paidDays++;
     });
 
     mOtHr = round2(mOtHr);
