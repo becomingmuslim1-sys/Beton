@@ -1970,12 +1970,8 @@ async function openLifetimeHistoryModal() {
   const isWorkOnly = s.salaryType === "daily" || s.salaryType === "work_monthly";
   const allKeys = Object.keys(monthsCache).sort().reverse();
 
-  let grandEarned = 0, totalDutyDays = 0, totalOtHours = 0, totalOtAmount = 0, totalAllowances = 0;
+let grandEarned = 0, totalDutyDays = 0, totalOtHours = 0, totalOtAmount = 0, totalAllowances = 0, activeMonths = 0;
   listEl.innerHTML = "";
-
-  if (allKeys.length === 0) {
-    listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--muted); font-size:0.88rem;">${t("noHistoryYet")}</div>`;
-  }
 
   allKeys.forEach((key) => {
     const mData = monthsCache[key] || { rows: {} };
@@ -1990,12 +1986,9 @@ async function openLifetimeHistoryModal() {
     const fest = Number(mData.festBonus || 0);
 
     let mDuty = 0, mOtHr = 0, mAllow = 0, paidDays = 0;
-    const todayOnly = new Date();
-    todayOnly.setHours(0, 0, 0, 0);
 
     dates.forEach(d => {
       const ds = formatDateShort(d);
-      const hol = getHolidayInfo(d);
       const r = (mData.rows && mData.rows[ds]) || {};
       const hasWork = r.shift !== "Leave" && Boolean(r.inTime) && Boolean(r.outTime);
 
@@ -2010,6 +2003,11 @@ async function openLifetimeHistoryModal() {
     const mOtAmt = round2(mOtHr * otRate);
     mAllow = round2(mAllow);
 
+    // যেই মাসে কোনো ডিউটি, ওটি, ভাতা বা বোনাস নেই—তা হিস্ট্রিতে দেখাবে না
+    const hasActivity = mDuty > 0 || mOtHr > 0 || mAllow > 0 || paidDays > 0 || att > 0 || fest > 0;
+    if (!hasActivity) return;
+
+    activeMonths++;
     let mEarned = 0;
     if (isWorkOnly) {
       const perDay = monthSal / totalDays;
@@ -2039,13 +2037,17 @@ async function openLifetimeHistoryModal() {
     listEl.appendChild(item);
   });
 
+  if (activeMonths === 0) {
+    listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--muted); font-size:0.88rem;">${t("noHistoryYet")}</div>`;
+  }
+
   document.getElementById("histGrandEarned").textContent = grandEarned.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   document.getElementById("histTotalDuty").textContent = `${totalDutyDays} ${t("daysUnit")}`;
   document.getElementById("histTotalOt").textContent = `${totalOtHours.toFixed(2)} ${t("hrUnit")}`;
   document.getElementById("histTotalOtAmt").textContent = `${totalOtAmount.toLocaleString(undefined, { maximumFractionDigits: 0 })} ৳`;
   document.getElementById("histTotalAllow").textContent = `${totalAllowances.toLocaleString(undefined, { maximumFractionDigits: 0 })} ৳`;
 
-  const monthCount = allKeys.length;
+  const monthCount = activeMonths;
   if (monthCount >= 12) {
     const yrs = Math.floor(monthCount / 12);
     const remM = monthCount % 12;
@@ -2347,7 +2349,11 @@ async function checkAppUpdate() {
 
   // ২. অনলাইনে Firebase থেকে সর্বশেষ তথ্য আনা
   try {
-    const snap = await withTimeout(db.collection("appConfig").doc("version").get(), 8000);
+    const docRef = db.collection("appConfig").doc("version");
+    const snap = await withTimeout(
+      navigator.onLine ? docRef.get({ source: "server" }).catch(() => docRef.get()) : docRef.get(),
+      8000
+    );
     updateCheckedOnce = true;
 
     if (!snap.exists) {
