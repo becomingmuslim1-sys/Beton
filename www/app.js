@@ -28,7 +28,7 @@ if (window.location.protocol === "file:" || window.location.protocol === "conten
 }
 
 // কনস্ট্যান্টস ও ভাষা
-const APP_VERSION = 1; // ভবিষ্যতে নতুন APK বানালে এটি বাড়িয়ে 2, 3 করবেন
+const APP_VERSION = 2; // ভবিষ্যতে নতুন APK বানালে এটি বাড়িয়ে 2, 3 করবেন
 const MONTH_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 const MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTH_SHORT = ["জানু", "ফেব্রু", "মার্চ", "এপ্রি", "মে", "জুন", "জুলা", "আগ", "সেপ্টে", "অক্টো", "নভে", "ডিসে"];
