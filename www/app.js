@@ -28,7 +28,7 @@ if (window.location.protocol === "file:" || window.location.protocol === "conten
 }
 
 // কনস্ট্যান্টস ও ভাষা
-const APP_VERSION = 2; // ভবিষ্যতে নতুন APK বানালে এটি বাড়িয়ে 2, 3 করবেন
+const APP_VERSION = 3; // ভবিষ্যতে নতুন APK বানালে এটি বাড়িয়ে 2, 3 করবেন
 const MONTH_BN = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
 const MONTH_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const MONTH_SHORT = ["জানু", "ফেব্রু", "মার্চ", "এপ্রি", "মে", "জুন", "জুলা", "আগ", "সেপ্টে", "অক্টো", "নভে", "ডিসে"];
@@ -104,26 +104,26 @@ const I18N = {
     registerBtn: "অ্যাকাউন্ট তৈরি করুন",
     forgotBtn: "পাসওয়ার্ড ভুলে গেছেন?",
     waitBtn: "অপেক্ষা করুন...",
-    phName: "আপনার পূর্ণ নাম *",
-    phPhone: "WhatsApp নম্বর *",
-    phEmail: "ইমেইল ঠিকানা *",
-    phPass: "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *",
-    phCompany: "কোম্পানির নাম *",
-    phId: "আইডি নম্বর *",
-    phDept: "বিভাগ (Department) *",
-    phDesig: "পদবি (Designation) *",
-    phCycleDay: "মাস শুরুর তারিখ (১–৩১) *",
-    phSalary: "মূল বেতন (৳) *",
-    phEid: "ঈদ বোনাস (৳) *",
-    phOtRate: "ওটি রেট/ঘণ্টা (৳) *",
-    phNightAllow: "রাতের ভাতা (৳) *",
-    phAttBonus: "হাজিরা বোনাস (৳) *",
+    phName: "আপনার পূর্ণ নাম",
+    phPhone: "WhatsApp নম্বর",
+    phEmail: "ইমেইল ঠিকানা",
+    phPass: "পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)",
+    phCompany: "কোম্পানির নাম",
+    phId: "আইডি নম্বর",
+    phDept: "বিভাগ (Department)",
+    phDesig: "পদবি (Designation)",
+    phCycleDay: "মাস শুরুর তারিখ (১–৩১)",
+    phSalary: "মূল বেতন (৳)",
+    phEid: "ঈদ বোনাস (৳)",
+    phOtRate: "ওটি রেট/ঘণ্টা (৳)",
+    phNightAllow: "রাতের ভাতা (৳)",
+    phAttBonus: "হাজিরা বোনাস (৳)",
     lblAttBonus: "হাজিরা বোনাস (৳)",
-    optWeekendPh: "সাপ্তাহিক ছুটি *",
+    optWeekendPh: "সাপ্তাহিক ছুটি",
     optFri: "শুক্রবার",
     optSat: "শনিবার",
     optFriSat: "শুক্র ও শনিবার",
-    optSalTypePh: "বেতনের ধরন *",
+    optSalTypePh: "বেতনের ধরন",
     optMonthly: "মাসিক ফিক্সড",
     optDaily: "দিনমজুর / দৈনিক",
     saving: "সেভ হচ্ছে...",
@@ -247,26 +247,26 @@ const I18N = {
     registerBtn: "Create Account",
     forgotBtn: "Forgot Password?",
     waitBtn: "Please wait...",
-    phName: "Full Name *",
-    phPhone: "WhatsApp Number *",
-    phEmail: "Email Address *",
-    phPass: "Password (min 6 chars) *",
-    phCompany: "Company Name *",
-    phId: "Employee ID *",
-    phDept: "Department *",
-    phDesig: "Designation *",
-    phCycleDay: "Cycle Start Day (1–31) *",
-    phSalary: "Basic Salary (৳) *",
-    phEid: "Eid Bonus (৳) *",
-    phOtRate: "OT Rate/Hr (৳) *",
-    phNightAllow: "Night Allowance (৳) *",
-    phAttBonus: "Attendance Bonus (৳) *",
+phName: "Full Name",
+    phPhone: "WhatsApp Number",
+    phEmail: "Email Address",
+    phPass: "Password (min 6 chars)",
+    phCompany: "Company Name",
+    phId: "Employee ID",
+    phDept: "Department",
+    phDesig: "Designation",
+    phCycleDay: "Cycle Start Day (1–31)",
+    phSalary: "Basic Salary (৳)",
+    phEid: "Eid Bonus (৳)",
+    phOtRate: "OT Rate/Hr (৳)",
+    phNightAllow: "Night Allowance (৳)",
+    phAttBonus: "Attendance Bonus (৳)",
     lblAttBonus: "Attendance Bonus (৳)",
-    optWeekendPh: "Weekly Holiday *",
+    optWeekendPh: "Weekly Holiday",
     optFri: "Friday",
     optSat: "Saturday",
+    optSalTypePh: "Salary Type",
     optFriSat: "Fri & Sat",
-    optSalTypePh: "Salary Type *",
     optMonthly: "Monthly Fixed",
     optDaily: "Daily / Work-day Based",
     saving: "Saving...",
@@ -555,11 +555,7 @@ document.getElementById("authForm").addEventListener("submit", async (e) => {
   }
 if (authMode === "register") {
     const name = document.getElementById("regName").value.trim();
-    const phone = document.getElementById("regPhone").value.trim();
-    const company = document.getElementById("regCompany").value.trim();
     const id = document.getElementById("regId").value.trim();
-    const dept = document.getElementById("regDept").value.trim();
-    const desig = document.getElementById("regDesig").value.trim();
     const cycleDay = document.getElementById("regCycleDay").value.trim();
     const weekend = document.getElementById("regWeekend").value;
     const salType = document.getElementById("regSalaryType").value;
@@ -569,7 +565,7 @@ if (authMode === "register") {
     const nightAllowStr = document.getElementById("regNightAllow").value.trim();
     const attBonusStr = document.getElementById("regAttBonus").value.trim();
 
-    if (!name || !phone || !company || !id || !dept || !desig || !cycleDay || !weekend || !salType || salaryStr === "" || eidStr === "" || otRateStr === "" || nightAllowStr === "" || attBonusStr === "") {
+    if (!name || !id || !cycleDay || !weekend || !salType || salaryStr === "" || eidStr === "" || otRateStr === "" || nightAllowStr === "" || attBonusStr === "") {
       showAuthError(currentLang === "en" ? "Please fill in all fields (enter 0 if none)." : "দয়া করে ফর্মের সব ঘর পূরণ করুন (কোনোটি না থাকলে 0 লিখুন)।");
       document.getElementById("authError").scrollIntoView({ behavior: "smooth", block: "nearest" });
       return;
@@ -594,14 +590,10 @@ if (authMode === "register") {
       const dutyHrsInput = document.getElementById("regDutyHrs");
       const dutyHoursVal = dutyHrsInput ? (parseFloat(dutyHrsInput.value) || 8) : 8;
 
-      userSettings = {
+        userSettings = {
         name: document.getElementById("regName").value.trim(),
-        phone: document.getElementById("regPhone").value.trim(),
-        company: document.getElementById("regCompany").value.trim(),
         address: "",
         empId: document.getElementById("regId").value.trim(),
-        dept: document.getElementById("regDept").value.trim() || "Production",
-        desig: document.getElementById("regDesig").value.trim() || "Staff",
         cycleStartDay: Math.min(31, Math.max(1, parseInt(document.getElementById("regCycleDay").value, 10) || 1)),
         salaryType: document.getElementById("regSalaryType").value || "monthly",
         weekendDays: document.getElementById("regWeekend").value || "5",
@@ -1020,8 +1012,6 @@ function computeMonthlyAttBonus(monthData, dates) {
     if (topAvatarEl) topAvatarEl.textContent = initial;
   }
   document.getElementById("profName").textContent = s.name;
-  document.getElementById("profDesig").textContent = `${s.desig} • ${s.dept}`;
-  document.getElementById("profCompany").textContent = s.company;
   document.getElementById("profId").textContent = s.empId;
   document.getElementById("profEmail").textContent = currentUser ? currentUser.email : "-";
   document.getElementById("profRatesSummary").textContent = `${t("salaryWord")} ${s.baseSalary}৳ • ${t("otWord")} ${s.otRate}৳/${t("hrShort")}`;
@@ -1430,12 +1420,8 @@ document.getElementById("cycleHolidayList").addEventListener("click", (e) => {
 // ==================== সেটিংস, ব্যাকআপ ও এক্সপোর্ট ====================
 document.getElementById("btnOpenSettings").addEventListener("click", () => {
   const s = userSettings;
-  document.getElementById("setCompany").value = s.company;
-  document.getElementById("setAddress").value = s.address;
   document.getElementById("setName").value = s.name;
-  document.getElementById("setDept").value = s.dept;
   document.getElementById("setId").value = s.empId;
-  document.getElementById("setDesig").value = s.desig;
   document.getElementById("setCycleDay").value = getCycleStartDay();
   document.getElementById("setSalaryType").value = s.salaryType || "monthly";
   document.getElementById("setWeekend").value = s.weekendDays || "5";
@@ -1457,12 +1443,8 @@ document.getElementById("btnSaveSettings").addEventListener("click", () => {
   const oldBaseSal = Number(userSettings.baseSalary) || 0;
   userSettings = {
     ...userSettings,
-    company: document.getElementById("setCompany").value.trim(),
-    address: document.getElementById("setAddress").value.trim(),
     name: document.getElementById("setName").value.trim(),
-    dept: document.getElementById("setDept").value.trim(),
     empId: document.getElementById("setId").value.trim(),
-    desig: document.getElementById("setDesig").value.trim(),
     cycleStartDay: Math.min(31, Math.max(1, parseInt(document.getElementById("setCycleDay").value, 10) || 1)),
     salaryType: document.getElementById("setSalaryType").value || "monthly",
     weekendDays: document.getElementById("setWeekend").value,
@@ -2229,12 +2211,8 @@ function applyLanguage() {
   document.getElementById("btnCloseHolidays").textContent = t("close");
 
   setTextSafe(document.querySelector("#settingsModal h2"), t("settingsTitle"));
-  setFieldLabel("setCompany", t("lblCompany"));
-  setFieldLabel("setAddress", t("lblAddress"));
   setFieldLabel("setName", t("lblName"));
   setFieldLabel("setId", t("lblId"));
-  setFieldLabel("setDept", t("lblDept"));
-  setFieldLabel("setDesig", t("lblDesig"));
   setFieldLabel("setCycleDay", t("lblCycleDay"));
   setFieldLabel("setWeekend", t("lblWeekend"));
   setFieldLabel("setSalaryType", t("lblSalaryType"));

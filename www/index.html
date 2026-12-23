@@ -95,46 +95,31 @@
     </div>
 
     <form id="authForm" novalidate>
-      <!-- নাম ও WhatsApp (শুধুমাত্র সাইন-আপে দেখাবে) -->
       <div class="reg-only" style="display: none;">
         <div class="form-group">
-          <input type="text" id="regName" placeholder="আপনার পূর্ণ নাম *" />
-        </div>
-        <div class="form-group">
-          <input type="tel" id="regPhone" placeholder="WhatsApp নম্বর *" />
+          <input type="text" id="regName" placeholder="আপনার পূর্ণ নাম" />
         </div>
       </div>
 
       <div class="form-group">
-        <input type="email" id="authEmail" required placeholder="ইমেইল ঠিকানা *" />
+        <input type="email" id="authEmail" required placeholder="ইমেইল ঠিকানা" />
       </div>
       <div class="form-group">
-        <input type="password" id="authPassword" required minlength="6" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *" />
+        <input type="password" id="authPassword" required minlength="6" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" />
       </div>
 
       <!-- অতিরিক্ত প্রোফাইল ও চাকরির তথ্য (শুধুমাত্র সাইন-আপে দেখাবে) -->
       <div class="reg-only" style="display: none;">
         <div class="form-group">
-          <input type="text" id="regCompany" placeholder="কোম্পানির নাম" />
+          <input type="text" id="regId" placeholder="আইডি নম্বর" />
         </div>
         <div class="modal-grid">
           <div class="form-group">
-            <input type="text" id="regId" placeholder="আইডি নম্বর *" />
-          </div>
-          <div class="form-group">
-            <input type="text" id="regDept" placeholder="বিভাগ (Department)" />
-          </div>
-        </div>
-        <div class="form-group">
-          <input type="text" id="regDesig" placeholder="পদবি (Designation)" />
-        </div>
-        <div class="modal-grid">
-          <div class="form-group">
-            <input type="number" id="regCycleDay" min="1" max="31" placeholder="মাস শুরুর তারিখ (১–৩১) *" />
+            <input type="number" id="regCycleDay" min="1" max="31" placeholder="মাস শুরুর তারিখ (১–৩১)" />
           </div>
           <div class="form-group">
             <select id="regWeekend">
-              <option value="" disabled selected hidden>সাপ্তাহিক ছুটি *</option>
+              <option value="" disabled selected hidden>সাপ্তাহিক ছুটি</option>
               <option value="5">শুক্রবার</option>
               <option value="6">শনিবার</option>
               <option value="5,6">শুক্র ও শনিবার</option>
@@ -143,14 +128,14 @@
         </div>
         <div class="form-group">
           <select id="regSalaryType">
-            <option value="" disabled selected hidden>বেতনের ধরন *</option>
+            <option value="" disabled selected hidden>বেতনের ধরন</option>
             <option value="monthly">মাসিক ফিক্সড</option>
             <option value="daily">দিনমজুর / দৈনিক</option>
           </select>
         </div>
         <div class="modal-grid">
           <div class="form-group">
-            <input type="number" id="regSalary" placeholder="মূল বেতন (৳) *" />
+            <input type="number" id="regSalary" placeholder="মূল বেতন (৳)" />
           </div>
           <div class="form-group">
             <input type="number" id="regEid" placeholder="ঈদ বোনাস (৳)" />
@@ -158,16 +143,17 @@
         </div>
         <div class="modal-grid">
           <div class="form-group">
-            <input type="number" id="regOtRate" step="0.01" placeholder="ওটি রেট/ঘণ্টা (৳) *" />
+            <input type="number" id="regOtRate" step="0.01" placeholder="ওটি রেট/ঘণ্টা (৳)" />
           </div>
           <div class="form-group">
             <input type="number" id="regNightAllow" placeholder="রাতের ভাতা (৳)" />
           </div>
         </div>
         <div class="form-group">
-          <input type="number" id="regAttBonus" placeholder="হাজিরা বোনাস (৳) *" />
+          <input type="number" id="regAttBonus" placeholder="হাজিরা বোনাস (৳)" />
         </div>
       </div>
+     
 
       <button type="submit" class="btn-blue btn-block" id="authSubmitBtn" style="margin-top: 10px;">লগইন করুন</button></form>
 
@@ -415,9 +401,8 @@
         <input type="file" id="userPhotoInput" accept="image/*" style="display:none;" />
       </div>
       <h3 id="profName">-</h3>
-      <p id="profDesig">-</p>
       <div class="prof-meta">
-        <span id="profCompany">-</span> • ID: <strong id="profId">-</strong>
+        ID: <strong id="profId">-</strong>
       </div>
       <div class="prof-email" id="profEmail">-</div>
     </section>
@@ -582,14 +567,6 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal bottom-sheet">
     <h2>সেটিংস</h2>
-    <div class="form-group">
-      <label>কোম্পানির নাম</label>
-      <input type="text" id="setCompany" />
-    </div>
-    <div class="form-group">
-      <label>ঠিকানা</label>
-      <input type="text" id="setAddress" />
-    </div>
     <div class="modal-grid">
       <div class="form-group">
         <label>আপনার নাম</label>
@@ -598,16 +575,6 @@
       <div class="form-group">
         <label>আইডি নম্বর</label>
         <input type="text" id="setId" />
-      </div>
-    </div>
-    <div class="modal-grid">
-      <div class="form-group">
-        <label>বিভাগ</label>
-        <input type="text" id="setDept" />
-      </div>
-      <div class="form-group">
-        <label>পদবি</label>
-        <input type="text" id="setDesig" />
       </div>
     </div>
     <div class="modal-grid">
